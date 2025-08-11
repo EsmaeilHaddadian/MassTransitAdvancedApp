@@ -1,0 +1,50 @@
+﻿version: '3.8'
+
+services:
+
+ masstransit-api:
+    image: masstransit-advanced-api
+    container_name: masstransit-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+     
+    ports:
+      - "5000:5000"
+
+
+ rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Web UI
+       
+     
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RABBITMQ_DEFAULT_USER= guest
+      - RABBITMQ_DEFAULT_PASS= guest
+     
+      # if you have project,elastic and kibana in one enviroment you must using http:\\localhost
+      #- ElasticConfiguration__Uri=https://localhost:9200
+    
+      - Elastic_Uri=http://host.docker.internal:9200
+     
+    depends_on:
+     
+      - kibana
+      
+    networks:
+      - elknet
+    volumes:
+      - ./logs:/app/logs
+       
+
+volumes:
+ 
+  elasticsearch_data:
+
+networks:
+  elknet:
+    driver: bridge
